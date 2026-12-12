@@ -276,10 +276,10 @@ export function createBot(s: Settings = SETTINGS): Bot {
       }
 
       const marks = new Map(batch.marks.map((m) => [m.mint, m] as const));
-      const pending = new Map<Pubkey, number>();
-      for (const po of state.pending.values()) {
-        pending.set(po.order.mint, (pending.get(po.order.mint) ?? 0) + 1);
-      }
+      // Pending orders only matter as a set: never double-order a mint
+      // that already has an order in flight.
+      const pending = new Set<Pubkey>();
+      for (const po of state.pending.values()) pending.add(po.order.mint);
 
       const orders: OrderInput[] = [];
       const batchCap = state.hello.caps.max_orders_per_batch;
